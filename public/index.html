@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>World Globe</title>
+  <script>
+    // サブパス（例: /globe）で公開したとき、末尾の / がないと相対パスの読み込み先がずれるので補う
+    if (!/\/$|\.\w+$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search);
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>

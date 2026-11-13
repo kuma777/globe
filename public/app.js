@@ -377,7 +377,7 @@
   }
 
   function loadPlanes() {
-    getJSON('/api/planes', function (data) {
+    getJSON('api/planes', function (data) {
       if (!data.time || data.time === planeDataTime) return;
       planeDataTime = data.time;
       var all = data.states;
@@ -403,7 +403,7 @@
   var PANEL_CITIES = ['東京', '大阪', '札幌', '那覇', 'ソウル', 'ニューヨーク', 'ロンドン', 'パリ'];
 
   function loadWeather() {
-    getJSON('/api/weather', function (data) {
+    getJSON('api/weather', function (data) {
       if (!data.time || data.time === weatherTime) return;
       weatherTime = data.time;
       cities = data.cities;
@@ -443,7 +443,7 @@
   var TICKER_SPEED = 0.12; // 画面の高さに対する割合/秒
 
   function loadNews() {
-    getJSON('/api/news', function (data) {
+    getJSON('api/news', function (data) {
       if (!data.time || data.time === newsTime || !data.items.length) return;
       newsTime = data.time;
       var text = data.items.join('　　◆　　');
