@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Globe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <canvas id="globe"></canvas>
+
+  <aside id="panel">
+    <div id="clock">--:--</div>
+    <div id="date"></div>
+    <div id="utc"></div>
+
+    <h2>航空機</h2>
+    <div class="stat"><span id="planeCount">--</span><small> 機が飛行中</small></div>
+    <div class="sub" id="planeTime"></div>
+
+    <h2>世界の天気</h2>
+    <ul id="weatherList"></ul>
+  </aside>
+
+  <div id="ticker"><div id="tickerLabel">NEWS</div><div id="tickerTrack"><span id="tickerText">ニュースを読み込み中…</span></div></div>
+  <div id="debug"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

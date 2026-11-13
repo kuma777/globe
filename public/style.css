@@ -1,0 +1,117 @@
+/* テレビのオーバースキャン（画面端の欠け）対策として、文字は端から余白を取る */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #02040a;
+  color: #e8eef7;
+  font-family: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#panel {
+  position: absolute;
+  top: 6vh;
+  right: 4vw;
+  width: 21vw;
+  font-size: 2.2vh;
+}
+
+#clock {
+  font-size: 11vh;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+#date { font-size: 2.8vh; margin-top: 1vh; }
+#utc { font-size: 2.2vh; color: #8a9bb3; margin-top: 0.5vh; }
+
+#panel h2 {
+  font-size: 1.9vh;
+  font-weight: normal;
+  color: #8a9bb3;
+  letter-spacing: 0.15em;
+  border-bottom: 1px solid #23324a;
+  padding-bottom: 0.6vh;
+  margin: 4vh 0 1.2vh;
+}
+
+.stat { font-size: 4.6vh; color: #ffd36b; }
+.stat small { font-size: 2.2vh; color: #e8eef7; }
+.sub { font-size: 1.8vh; color: #8a9bb3; margin-top: 0.4vh; }
+
+#weatherList { list-style: none; margin: 0; padding: 0; }
+#weatherList li {
+  display: flex;
+  align-items: center;
+  height: 4.4vh;
+}
+#weatherList img { width: 3.6vh; height: 3.6vh; margin-right: 1vw; }
+#weatherList .name { flex: 1; }
+#weatherList .temp { font-size: 2.6vh; }
+
+#ticker {
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  bottom: 5vh;
+  height: 6vh;
+  display: flex;
+  align-items: center;
+  background: rgba(10, 18, 32, 0.85);
+  border-top: 1px solid #23324a;
+  overflow: hidden;
+}
+
+#tickerLabel {
+  flex: none;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5vw;
+  background: #c8333a;
+  font-weight: bold;
+  font-size: 2.2vh;
+  letter-spacing: 0.1em;
+  z-index: 1;
+}
+
+#tickerTrack {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+}
+
+#tickerText {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  margin-top: -1.6vh;
+  line-height: 3.2vh;
+  font-size: 2.8vh;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* 文字列の左に枠幅ぶんの padding を JS で付けて、右端から流れてくるようにする */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+#debug {
+  position: absolute;
+  top: 1vh;
+  left: 1vw;
+  font: 12px monospace;
+  color: #6f6;
+}

@@ -1,0 +1,12 @@
+{
+  "name": "globe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chromecast向けの軽量地球儀＋リアルタイム情報表示",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
