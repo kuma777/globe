@@ -108,6 +108,15 @@ canvas {
   to { transform: translateX(-100%); }
 }
 
+#bgmHint {
+  display: none;
+  position: absolute;
+  top: 6vh;
+  left: 4vw;
+  font-size: 1.9vh;
+  color: #8a9bb3;
+}
+
 #debug {
   position: absolute;
   top: 1vh;
