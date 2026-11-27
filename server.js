@@ -10,7 +10,8 @@ const zlib = require('zlib');
 const os = require('os');
 
 const PORT = Number(process.env.PORT) || 8080;
-const NEWS_RSS = process.env.NEWS_RSS || 'https://www3.nhk.or.jp/rss/news/cat0.xml';
+// 旧 URL（www3.nhk.or.jp）は 2026 年 8 月で更新が止まったので、現行のフィードを使う
+const NEWS_RSS = process.env.NEWS_RSS || 'https://www.nhk.or.jp/rss/news/cat0.xml';
 const OPENSKY_CLIENT_ID = process.env.OPENSKY_CLIENT_ID || '';
 const OPENSKY_CLIENT_SECRET = process.env.OPENSKY_CLIENT_SECRET || '';
 
@@ -128,6 +129,15 @@ async function updateNews() {
   while ((m = re.exec(xml)) && items.length < 15) items.push(decodeXml(m[1]));
   cache.news = { time: Date.now(), items };
   log('news', items.length);
+
+  // フィードが更新されなくなっていたら気付けるよう、最新記事が 2 日以上前なら警告する
+  const dates = [];
+  const dateRe = /<pubDate>([\s\S]*?)<\/pubDate>/g;
+  while ((m = dateRe.exec(xml))) dates.push(Date.parse(decodeXml(m[1])));
+  const newest = Math.max.apply(null, dates.filter(d => !isNaN(d)));
+  if (isFinite(newest) && Date.now() - newest > 2 * 86400000) {
+    log('news warning: newest item is from ' + new Date(newest).toISOString() + ' (feed may be stale)');
+  }
 }
 
 function schedule(name, fn, interval) {
