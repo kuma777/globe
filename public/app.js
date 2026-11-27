@@ -10,6 +10,7 @@
 //   ?tilt=20     中心の緯度（北半球を見やすく傾ける）
 //   ?lon=140     起動時に正面に来る経度
 //   ?debug=1     描画時間を表示
+//   ?news=0      ニュースティッカーを出さない（公開配信用）
 (function () {
   'use strict';
 
@@ -24,6 +25,7 @@
   var SCALE = num('scale', 1);
   var TILT = num('tilt', 20);
   var DEBUG = params.get('debug') === '1';
+  var NEWS = params.get('news') !== '0';
 
   var RAD = Math.PI / 180;
 
@@ -589,10 +591,14 @@
 
   loadPlanes();
   loadWeather();
-  loadNews();
+  if (NEWS) {
+    loadNews();
+    setInterval(loadNews, 2 * 60 * 1000);
+  } else {
+    document.getElementById('ticker').style.display = 'none';
+  }
   setInterval(loadPlanes, 60 * 1000);
   setInterval(loadWeather, 5 * 60 * 1000);
-  setInterval(loadNews, 2 * 60 * 1000);
   setInterval(updateClock, 1000);
   setInterval(function () { updateSun(); renderWeatherList(); }, 60 * 1000);
 
