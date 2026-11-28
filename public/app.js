@@ -1,4 +1,4 @@
-// 軽量地球儀：WebGL を使わず 2D Canvas + d3-geo の正射図法で描く。
+// 軽量地球儀：通常は WebGL を使わず 2D Canvas の正射図法で描く（?mode=3d のときだけ globe3d.js の WebGL 版）。
 // 古い Chromecast でも動くよう、フレームレートを抑え、構文も古めのブラウザに合わせている
 // （オプショナルチェーン ?. や ?? は使わない）。
 //
@@ -11,6 +11,7 @@
 //   ?lon=140     起動時に正面に来る経度
 //   ?debug=1     描画時間を表示
 //   ?news=0      ニュースティッカーを出さない（公開配信用）
+//   ?mode=3d     衛星写真の 3D 地球にする（WebGL2 が必要。古い Chromecast では使わない）
 (function () {
   'use strict';
 
@@ -26,6 +27,7 @@
   var TILT = num('tilt', 20);
   var DEBUG = params.get('debug') === '1';
   var NEWS = params.get('news') !== '0';
+  var MODE3D = params.get('mode') === '3d';
 
   var RAD = Math.PI / 180;
 
@@ -33,6 +35,11 @@
   var bgCtx = bg.getContext('2d');
   var canvas = document.getElementById('globe');
   var ctx = canvas.getContext('2d');
+
+  // 3D モードでは地球本体を WebGL のキャンバスに描き、航空機・都市はこれまでどおり上の 2D キャンバスに描く。
+  // 画像の読み込みが終わるまで（または WebGL2 が使えない環境では）2D の地球を表示する。
+  var earthCanvas = document.getElementById('earth');
+  var earth3d = MODE3D && window.Globe3D ? Globe3D.create(earthCanvas) : null;
 
   var W, H, cx, cy, R;
   var land = null;
@@ -55,6 +62,11 @@
     cx = areaW / 2 + W * 0.02;
     cy = areaH / 2 + H * 0.01;
     R = Math.min(areaW, areaH) * 0.46;
+    if (earth3d) {
+      earthCanvas.width = W;
+      earthCanvas.height = H;
+      earth3d.resize(W, H, cx, cy, R);
+    }
     drawBackground();
     tickerRestart();
   }
@@ -499,24 +511,28 @@
 
     ctx.clearRect(0, 0, W, H);
 
-    ctx.beginPath();
-    addLines(graticule);
-    ctx.strokeStyle = 'rgba(140,180,230,0.12)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    if (land) {
+    if (earth3d && earth3d.ready) {
+      earth3d.draw(centerLon, TILT, sun.lon, sun.lat);
+    } else {
       ctx.beginPath();
-      addPolygons(land);
-      ctx.fillStyle = '#3d6b4a';
-      ctx.fill();
-    }
+      addLines(graticule);
+      ctx.strokeStyle = 'rgba(140,180,230,0.12)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
-    ctx.fillStyle = 'rgba(0,4,20,0.28)';
-    for (var i = 0; i < nightCircles.length; i++) {
-      ctx.beginPath();
-      addPolygons(nightCircles[i]);
-      ctx.fill();
+      if (land) {
+        ctx.beginPath();
+        addPolygons(land);
+        ctx.fillStyle = '#3d6b4a';
+        ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(0,4,20,0.28)';
+      for (var i = 0; i < nightCircles.length; i++) {
+        ctx.beginPath();
+        addPolygons(nightCircles[i]);
+        ctx.fill();
+      }
     }
 
     // 航空機・都市は点が多いので経緯度から直接計算する
@@ -564,15 +580,21 @@
 
     if (DEBUG) {
       document.getElementById('debug').textContent =
-        'draw ' + (performance.now() - t0).toFixed(1) + 'ms  ' + W + 'x' + H + '  planes ' + planes.length;
+        'draw ' + (performance.now() - t0).toFixed(1) + 'ms  ' + actualFps.toFixed(1) + 'fps  ' +
+        W + 'x' + H + '  planes ' + planes.length + (earth3d ? '  gpu: ' + earth3d.renderer : '');
     }
   }
 
   var lastFrame = 0;
   var frameInterval = 1000 / FPS;
+  var actualFps = 0; // 実際に出ているフレームレート（デバッグ表示用、なめらかに平均）
   function loop(t) {
     requestAnimationFrame(loop);
     if (t - lastFrame < frameInterval - 2) return;
+    if (lastFrame) {
+      var fps = 1000 / (t - lastFrame);
+      actualFps = actualFps ? actualFps * 0.9 + fps * 0.1 : fps;
+    }
     lastFrame = t;
     draw();
   }
