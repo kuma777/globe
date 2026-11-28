@@ -40,6 +40,8 @@
   // 画像の読み込みが終わるまで（または WebGL2 が使えない環境では）2D の地球を表示する。
   var earthCanvas = document.getElementById('earth');
   var earth3d = MODE3D && window.Globe3D ? Globe3D.create(earthCanvas) : null;
+  // 使わないキャンバスも重ね合わせの対象になるので、2D 表示では非表示にしておく
+  if (!earth3d) earthCanvas.style.display = 'none';
 
   var W, H, cx, cy, R;
   var land = null;
@@ -52,21 +54,34 @@
 
   // ---- レイアウト ----
   function resize() {
-    W = Math.round(window.innerWidth * SCALE);
-    H = Math.round(window.innerHeight * SCALE);
-    bg.width = canvas.width = W;
-    bg.height = canvas.height = H;
+    var sw = Math.round(window.innerWidth * SCALE);
+    var sh = Math.round(window.innerHeight * SCALE);
     // 右側のパネル（約25%）と下のニュース帯を避けて配置
-    var areaW = W * 0.72;
-    var areaH = H * 0.88;
-    cx = areaW / 2 + W * 0.02;
-    cy = areaH / 2 + H * 0.01;
+    var areaW = sw * 0.72;
+    var areaH = sh * 0.88;
+    var gx = areaW / 2 + sw * 0.02;
+    var gy = areaH / 2 + sh * 0.01;
     R = Math.min(areaW, areaH) * 0.46;
-    if (earth3d) {
-      earthCanvas.width = W;
-      earthCanvas.height = H;
-      earth3d.resize(W, H, cx, cy, R);
-    }
+
+    // キャンバスは画面全体ではなく、地球（大気の光と右側の都市名を含む）を囲む範囲だけにする。
+    // 毎フレーム描き直して画面に転送する面積が半分ほどになり、古い端末でもニュースのスクロールなどに余裕ができる
+    var left = Math.max(0, Math.floor(gx - R * 1.15));
+    var top = Math.max(0, Math.floor(gy - R * 1.15));
+    var right = Math.min(sw, Math.ceil(gx + R * 1.35));
+    var bottom = Math.min(sh, Math.ceil(gy + R * 1.15));
+    W = right - left;
+    H = bottom - top;
+    cx = gx - left;
+    cy = gy - top;
+    [bg, canvas, earthCanvas].forEach(function (c) {
+      c.width = W;
+      c.height = H;
+      c.style.left = left / SCALE + 'px';
+      c.style.top = top / SCALE + 'px';
+      c.style.width = W / SCALE + 'px';
+      c.style.height = H / SCALE + 'px';
+    });
+    if (earth3d) earth3d.resize(W, H, cx, cy, R);
     drawBackground();
     tickerRestart();
   }
@@ -454,7 +469,8 @@
   var tickerText = document.getElementById('tickerText');
   var tickerTrack = document.getElementById('tickerTrack');
   var pendingNews = null;
-  var TICKER_SPEED = 0.12; // 画面の高さに対する割合/秒
+  // 1 フレーム（60Hz）にちょうど 1px 進む速さ。半端な速さだと 1px と 2px の移動が交互に起きてカクついて見える
+  var TICKER_SPEED = 60; // px/秒
 
   function loadNews() {
     getJSON('api/news', function (data) {
@@ -477,7 +493,7 @@
     tickerText.style.paddingLeft = tickerTrack.clientWidth + 'px';
     void tickerText.offsetWidth; // アニメーションをリセットさせる
     var px = tickerText.offsetWidth;
-    var secs = px / (window.innerHeight * TICKER_SPEED);
+    var secs = px / TICKER_SPEED;
     tickerText.style.animation = 'ticker ' + secs.toFixed(1) + 's linear infinite';
   }
 
